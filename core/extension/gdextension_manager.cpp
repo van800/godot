@@ -109,6 +109,10 @@ GDExtensionManager::LoadStatus GDExtensionManager::_unload_extension_internal(co
 	p_extension->shutdown_callback = nullptr;
 	p_extension->frame_callback = nullptr;
 
+#ifdef TOOLS_ENABLED
+	p_extension->open_file_callback = nullptr;
+#endif
+
 	return LOAD_STATUS_OK;
 }
 
@@ -447,6 +451,22 @@ bool GDExtensionManager::ensure_extensions_loaded(const HashSet<String> &p_exten
 
 	return needs_restart;
 }
+
+#ifdef TOOLS_ENABLED
+bool GDExtensionManager::editor_open_file(const String &p_path, int p_line, int p_column) {
+	// Copy the list, as a callback may load or unload extensions.
+	LocalVector<Ref<GDExtension>> extensions;
+	for (const KeyValue<String, Ref<GDExtension>> &E : gdextension_map) {
+		extensions.push_back(E.value);
+	}
+	for (const Ref<GDExtension> &extension : extensions) {
+		if (extension->open_file(p_path, p_line, p_column)) {
+			return true;
+		}
+	}
+	return false;
+}
+#endif
 
 void GDExtensionManager::startup() {
 	startup_callback_called = true;

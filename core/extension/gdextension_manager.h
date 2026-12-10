@@ -86,6 +86,9 @@ public:
 #ifdef TOOLS_ENABLED
 	void track_instance_binding(void *p_token, Object *p_object);
 	void untrack_instance_binding(void *p_token, Object *p_object);
+
+	// Lets extensions open the file themselves (e.g. in an external editor). Returns true if one did.
+	bool editor_open_file(const String &p_path, int p_line = -1, int p_column = -1);
 #endif
 
 	static GDExtensionManager *get_singleton();

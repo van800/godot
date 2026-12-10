@@ -31,6 +31,7 @@
 #include "filesystem_dock.h"
 
 #include "core/config/project_settings.h"
+#include "core/extension/gdextension_manager.h"
 #include "core/input/input.h"
 #include "core/io/dir_access.h"
 #include "core/io/file_access.h"
@@ -1339,6 +1340,13 @@ void FileSystemDock::_select_file(const String &p_path, bool p_select_in_favorit
 	if (fpath.ends_with("/")) {
 		// Ignore a directory.
 	} else if (fpath != "Favorites") {
+		if (GDExtensionManager::get_singleton()->editor_open_file(fpath)) {
+			if (p_navigate) {
+				_navigate_to_path(fpath, p_select_in_favorites);
+			}
+			return;
+		}
+
 		if (FileAccess::exists(fpath + ".import")) {
 			Ref<ConfigFile> config;
 			config.instantiate();

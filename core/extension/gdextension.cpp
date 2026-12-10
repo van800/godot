@@ -778,6 +778,13 @@ void GDExtension::_register_get_classes_used_callback(GDExtensionClassLibraryPtr
 #endif
 }
 
+void GDExtension::_register_open_file_callback(GDExtensionClassLibraryPtr p_library, GDExtensionEditorOpenFileCallback p_callback) {
+#ifdef TOOLS_ENABLED
+	GDExtension *self = reinterpret_cast<GDExtension *>(p_library);
+	self->open_file_callback = p_callback;
+#endif
+}
+
 void GDExtension::_register_main_loop_callbacks(GDExtensionClassLibraryPtr p_library, const GDExtensionMainLoopCallbacks *p_callbacks) {
 	GDExtension *self = reinterpret_cast<GDExtension *>(p_library);
 	self->startup_callback = p_callbacks->startup_func;
@@ -901,6 +908,7 @@ void GDExtension::initialize_gdextensions() {
 	register_interface_function("get_library_path", (GDExtensionInterfaceFunctionPtr)&GDExtension::_get_library_path);
 	register_interface_function("editor_register_get_classes_used_callback", (GDExtensionInterfaceFunctionPtr)&GDExtension::_register_get_classes_used_callback);
 	register_interface_function("register_main_loop_callbacks", (GDExtensionInterfaceFunctionPtr)&GDExtension::_register_main_loop_callbacks);
+	register_interface_function("editor_register_open_file_callback", (GDExtensionInterfaceFunctionPtr)&GDExtension::_register_open_file_callback);
 }
 
 void GDExtension::finalize_gdextensions() {
@@ -1092,6 +1100,13 @@ PackedStringArray GDExtension::get_classes_used() const {
 		get_classes_used_callback((GDExtensionTypePtr)&ret);
 	}
 	return ret;
+}
+
+bool GDExtension::open_file(const String &p_path, int p_line, int p_column) const {
+	if (!open_file_callback) {
+		return false;
+	}
+	return open_file_callback((GDExtensionConstStringPtr)&p_path, p_line, p_column);
 }
 
 void GDExtensionEditorPlugins::add_extension_class(const StringName &p_class_name) {

@@ -97,6 +97,7 @@ class GDExtension : public Resource {
 	static void _get_library_path(GDExtensionClassLibraryPtr p_library, GDExtensionStringPtr r_path);
 	static void _register_get_classes_used_callback(GDExtensionClassLibraryPtr p_library, GDExtensionEditorGetClassesUsedCallback p_callback);
 	static void _register_main_loop_callbacks(GDExtensionClassLibraryPtr p_library, const GDExtensionMainLoopCallbacks *p_callbacks);
+	static void _register_open_file_callback(GDExtensionClassLibraryPtr p_library, GDExtensionEditorOpenFileCallback p_callback);
 
 	GDExtensionInitialization initialization;
 	int32_t level_initialized = -1;
@@ -105,6 +106,7 @@ class GDExtension : public Resource {
 	bool is_reloading = false;
 	Vector<ObjectID> instance_bindings;
 	GDExtensionEditorGetClassesUsedCallback get_classes_used_callback = nullptr;
+	GDExtensionEditorOpenFileCallback open_file_callback = nullptr;
 
 	static void _track_instance(void *p_user_data, void *p_instance);
 	static void _untrack_instance(void *p_user_data, void *p_instance);
@@ -165,6 +167,7 @@ public:
 	void untrack_instance_binding(Object *p_object);
 
 	PackedStringArray get_classes_used() const;
+	bool open_file(const String &p_path, int p_line, int p_column) const;
 #endif
 
 	InitializationLevel get_minimum_library_initialization_level() const;

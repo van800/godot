@@ -1974,6 +1974,31 @@
             ]
         },
         {
+            "name": "GDExtensionEditorOpenFileCallback",
+            "kind": "function",
+            "return_value": {
+                "type": "GDExtensionBool"
+            },
+            "arguments": [
+                {
+                    "name": "p_path",
+                    "type": "GDExtensionConstStringPtr"
+                },
+                {
+                    "name": "p_line",
+                    "type": "GDExtensionInt"
+                },
+                {
+                    "name": "p_column",
+                    "type": "GDExtensionInt"
+                }
+            ],
+            "description": [
+                "Passed a pointer to a String with the path of the file to open (for example `res://player.gd`), and the line and column to go to, or `-1` if not specified.",
+                "Should return true if the GDExtension opened the file, in which case the editor won't open it itself; otherwise false."
+            ]
+        },
+        {
             "name": "GDExtensionClassMethodFlags",
             "kind": "enum",
             "is_bitfield": true,
@@ -9322,6 +9347,32 @@
                 "Registers callbacks to be called at different phases of the main loop."
             ],
             "since": "4.5"
+        },
+        {
+            "name": "editor_register_open_file_callback",
+            "arguments": [
+                {
+                    "name": "p_library",
+                    "type": "GDExtensionClassLibraryPtr",
+                    "description": [
+                        "A pointer the library received by the GDExtension's entry point function."
+                    ]
+                },
+                {
+                    "name": "p_callback",
+                    "type": "GDExtensionEditorOpenFileCallback",
+                    "description": [
+                        "The callback to open a file, or `NULL` to unregister the previously registered callback."
+                    ]
+                }
+            ],
+            "description": [
+                "Registers a callback that the editor calls before it opens a file, so that the GDExtension can open the file itself (for example in an external editor).",
+                "Currently, only files activated in the FileSystem dock (double-click, Enter, or \"Open\" in the context menu) are passed to the callback.",
+                "If the callback returns false, the editor opens the file as usual. Only return true for files the GDExtension actually opened.",
+                "Each GDExtension can register only one callback; registering again replaces the previous one. The callback is unregistered when the GDExtension is unloaded."
+            ],
+            "since": "4.9"
         }
     ]
 }
